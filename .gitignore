@@ -20,7 +20,6 @@
 !/confirmed_whatsapp.py
 !/credential_store.py
 !/docs/PRODUCTION_PILOT.md
-!/docs/PUBLICATION_PRIVACY.md
 !/enable-network-firewall.ps1
 !/install-background-task.ps1
 !/karzoun.py
@@ -28,7 +27,6 @@
 !/manual_whatsapp.py
 !/operator_access.py
 !/reminder_policy.py
-!/requirements.lock.txt
 !/requirements.txt
 !/response_export.py
 !/retry_scheduler.py
@@ -36,7 +34,6 @@
 !/speech.py
 !/staff_confirmation.py
 !/start.ps1
-!/static/appointment-calls-icon-ar.svg
 !/static/appointment-calls-icon.svg
 !/static/appointment-calls-logo-ar.svg
 !/static/appointment-calls-logo.svg

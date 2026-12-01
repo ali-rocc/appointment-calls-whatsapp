@@ -288,7 +288,6 @@ function applyLanguage() {
     logo.setAttribute('src',language==='ar'?'/static/appointment-calls-logo-ar.svg':'/static/appointment-calls-logo.svg');
     logo.setAttribute('alt',language==='ar'?'اتصالات المواعيد':'Appointment Calls');
   });
-  document.querySelector('link[rel="icon"]')?.setAttribute('href',language==='ar'?'/static/appointment-calls-icon-ar.svg':'/static/appointment-calls-icon.svg');
   document.title=t('brand');
   document.querySelectorAll('[data-i18n]').forEach(node=>node.textContent=t(node.dataset.i18n));
   $('language-toggle').textContent=language==='ar'?'English':'العربية';

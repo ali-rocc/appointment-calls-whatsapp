@@ -77,7 +77,7 @@ For manual installation:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.lock.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe app.py
 ```
 
@@ -128,7 +128,7 @@ This repository contains application code, documentation, and synthetic tests. I
 
 Each installation creates its own runtime files under `data/`. That directory and other runtime artifacts are excluded from Git through an explicit source-file allowlist. Keep operational data and exports in access-controlled storage, and review new files before adding them to the repository.
 
-Read [publication privacy](docs/PUBLICATION_PRIVACY.md) for the release's data exclusions.
+Examples and tests use generic identities, fabricated phone values, and placeholder credentials. Provider voice identifiers are technical API names. Environment files, machine configuration, backups, and private diagnostic captures are also excluded. Earlier private commit history and personal author metadata were not imported into this release.
 
 ## Development and verification
 

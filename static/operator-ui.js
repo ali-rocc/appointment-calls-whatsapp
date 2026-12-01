@@ -33,7 +33,6 @@
       logo.setAttribute('src',language==='ar'?'/static/appointment-calls-logo-ar.svg':'/static/appointment-calls-logo.svg');
       logo.setAttribute('alt',language==='ar'?'اتصالات المواعيد':'Appointment Calls');
     });
-    document.querySelector('link[rel="icon"]')?.setAttribute('href',language==='ar'?'/static/appointment-calls-icon-ar.svg':'/static/appointment-calls-icon.svg');
     document.querySelectorAll('[data-text]').forEach(n=>n.textContent=t(n.dataset.text));
     document.querySelectorAll('[data-placeholder]').forEach(n=>n.placeholder=t(n.dataset.placeholder));
     $('language-toggle').textContent=language==='ar'?'English':'العربية';

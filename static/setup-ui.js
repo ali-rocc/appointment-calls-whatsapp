@@ -84,7 +84,6 @@
       logo.setAttribute('src',language==='ar'?'/static/appointment-calls-logo-ar.svg':'/static/appointment-calls-logo.svg');
       logo.setAttribute('alt',language==='ar'?'اتصالات المواعيد':'Appointment Calls');
     });
-    document.querySelector('link[rel="icon"]')?.setAttribute('href',language==='ar'?'/static/appointment-calls-icon-ar.svg':'/static/appointment-calls-icon.svg');
     document.title=language==='ar'?'ربط المكالمات · اتصالات المواعيد':'Call connection · Appointment Calls';
     document.querySelectorAll('[data-ar]').forEach(node=>{
       node.dataset.en??=node.textContent;node.textContent=language==='ar'?node.dataset.ar:node.dataset.en;
