@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Appointment Calls</title>
+  <link rel="icon" type="image/svg+xml" href="/static/appointment-calls-icon.svg">
+  <link rel="stylesheet" href="/static/workflow.css">
+  <script src="/static/request-id.js" defer></script>
+  <script src="/static/staff-confirmation.js" defer></script>
+  <script src="/static/workflow.js" defer></script>
+  {% if config.get('WHATSAPP_TIME_EDITING') %}
+  <script src="/static/whatsapp-message-time.js" defer></script>
+  {% endif %}
+  <script src="/static/whatsapp.js" defer></script>
+  <script src="/static/manual-whatsapp.js" defer></script>
+  <script src="/static/confirmed-whatsapp.js" defer></script>
+  <script src="/static/session.js" defer></script>
+</head>
+<body class="workspace">
+  <div class="app-header">
+  <header class="topbar">
+    <a class="brand appointment-calls-brand" href="/" dir="ltr"><img class="brand-logo" src="/static/appointment-calls-logo.svg" width="156" height="52" alt="Appointment Calls"></a>
+    <div class="header-actions"><span id="signed-in-user"></span><button id="language-toggle" class="quiet" type="button">English</button><a id="my-account" href="/account" class="quiet">كلمة المرور</a><button id="sign-out" type="button" class="quiet">تسجيل الخروج</button></div>
+  </header>
+    <nav class="workspace-nav" aria-label="Main">
+      <a href="#review" data-view-link="appointments" data-i18n="navAppointments" aria-current="page">المواعيد</a>
+      <a href="#audio" data-view-link="calling" data-i18n="navCalling">التسجيلات والاتصال</a>
+      <a href="#results" data-view-link="results" data-i18n="navResults">النتائج والمتابعة</a>
+      <a href="#whatsapp-reminders" data-view-link="whatsapp" data-i18n="navWhatsapp">واتساب</a>
+      <a href="#confirmed-whatsapp" data-view-link="confirmed" data-i18n="navConfirmedWhatsapp">واتساب للمواعيد المؤكدة</a>
+      <a href="#message-settings" data-view-link="messages" data-i18n="messageSettings" data-admin-only>إعدادات الرسائل</a>
+      <a id="call-connection-link" href="/setup#connection" data-i18n="callConnection" data-admin-only>ربط المكالمات</a>
+      <a id="operator-settings-link" href="/settings" data-i18n="settings" data-admin-only>الإعدادات</a>
+    </nav>
+  </div>
+  <main>
+    <div class="page-heading"><div><p class="eyebrow" data-i18n="workspaceLabel">إدارة المواعيد</p><h1 id="workspace-title" tabindex="-1" data-i18n="navAppointments">المواعيد</h1></div><span id="operation-badge" class="pill"></span></div>
+    <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+    <div id="connection-warning" class="notice warning hidden" data-i18n="connectionWarning"></div>
+    <div id="unresolved-warning" class="notice warning hidden"></div>
+    <section id="today" class="next-step"><div><span class="eyebrow" data-i18n="nextStep">الخطوة التالية</span><p id="next-action-hint" class="small" role="status"></p></div><a id="next-action" class="primary" href="#upload"></a></section>
+    <div data-workspace-view="appointments" id="appointments-view">
+      <div class="report-toolbar"><label class="report-picker"><span data-i18n="uploadedReports">الكشوف المرفوعة</span><select id="batch-select"><option value="">—</option></select></label><div class="action-row"><button id="refresh" class="quiet" type="button" data-i18n="refresh">تحديث</button><button id="upload-toggle" class="secondary" type="button" aria-controls="upload-panel" aria-expanded="false" data-i18n="uploadNew">رفع كشف جديد</button></div></div>
+      <p class="small" data-i18n="reportPickerHint">الاتصالات الإضافية والتذكيرات محفوظة داخل تفاصيل كل موعد.</p>
+      <section id="upload-panel" class="upload-panel hidden">
+        <div id="upload" class="upload-card"><div><h2 data-i18n="uploadTitle">ارفع كشف المواعيد</h2><p class="small" data-i18n="uploadHint">XLS أو XLSX · حتى 10 ميغابايت</p></div><form id="upload-form"><label class="file-zone" for="report-file"><strong data-i18n="chooseFile">اختر كشف المواعيد</strong><span id="filename" class="small">XLS / XLSX</span><input id="report-file" name="file" type="file" accept=".xls,.xlsx" required></label><button id="upload-button" type="submit" class="primary" data-i18n="importButton">رفع ومراجعة</button></form></div>
+      </section>
+      <div id="empty" class="empty"><h2 data-i18n="emptyTitle">لا يوجد كشف بعد</h2><p data-i18n="emptyHint">ارفع كشفاً لعرض المواعيد واختيار المرضى.</p></div>
+      <div id="batch-content" class="hidden">
+        <div class="batch-heading"><div><h2 id="batch-name"></h2><p id="batch-date" class="small"></p></div><span id="batch-state" class="pill"></span></div>
+        <span id="target-date" class="hidden"></span><div id="batch-warning" class="notice warning hidden"></div>
+        <div class="metrics"><div><strong id="count-patients">0</strong><span data-i18n="patients"></span></div><div><strong id="count-eligible">0</strong><span data-i18n="eligible"></span></div><div><strong id="count-excluded">0</strong><span data-i18n="excluded"></span></div><div><strong id="count-called">0</strong><span data-i18n="submitted"></span></div><div><strong id="count-followup">0</strong><span data-i18n="followup"></span></div></div>
+        <section id="review" class="work-section">
+          <div class="section-heading"><div><h2 data-i18n="reviewTitle">قائمة المواعيد</h2><p id="eligible-summary" class="small"></p></div><select id="row-filter" aria-label="Appointment filter"><option value="eligible" data-i18n="callable"></option><option value="all" data-i18n="allRows"></option><option value="excluded" data-i18n="excluded"></option></select></div>
+          <div class="table-scroll"><table><thead><tr><th data-i18n="patient"></th><th data-i18n="doctor"></th><th data-i18n="appointment"></th><th data-i18n="phone"></th><th data-i18n="callLanguage"></th><th data-i18n="appointmentActivity"></th></tr></thead><tbody id="appointment-rows"></tbody></table></div>
+          <div class="section-footer"><span class="small" data-i18n="filterScope"></span><a href="#audio" class="secondary" data-i18n="continueAudio"></a></div>
+        </section>
+      </div>
+    </div>
+    <div data-workspace-view="calling" id="calling-view" class="hidden">
+      <section id="call-task-context" class="call-task-context hidden">
+        <div class="section-heading"><h2 id="call-task-title"></h2><button id="back-to-report" type="button" class="secondary" data-i18n="backToReport"></button></div>
+        <p id="call-task-report" class="small"></p><details><summary data-i18n="activityDetails"></summary><p class="small" data-i18n="callTaskHint"></p><div id="call-task-summary"></div></details>
+      </section>
+      <div id="calling-empty" class="empty"><h2 data-i18n="emptyTitle"></h2><a href="#upload" class="secondary" data-i18n="nextUpload"></a></div>
+      <div id="calling-content" class="hidden">
+        <section id="audio" class="work-section"><div class="section-heading"><div><h2 data-i18n="audioTitle"></h2><p id="audio-progress" class="small" role="status"></p></div><button id="prepare-button" type="button" class="secondary" data-i18n="approvePrepare"></button></div><label class="check hidden"><input id="list-approved" type="checkbox"><span data-i18n="approveList"></span></label><p class="small" data-i18n="speechDisclosure"></p><div id="audio-list" class="audio-list"></div></section>
+        <section id="calling" class="work-section">
+          <div class="section-heading"><h2 data-i18n="callTitle"></h2><span class="schedule-zone" data-i18n="riyadhTimezone"></span></div>
+          <div id="call-schedule" class="call-schedule"></div>
+          <div id="schedule-summary" class="schedule-summary" role="status" aria-live="polite">
+            <span class="schedule-clock" aria-hidden="true"></span>
+            <div class="schedule-summary-body"><span id="schedule-status" class="schedule-status"></span><strong id="schedule-when"></strong><p id="schedule-hint" class="small"></p></div>
+          </div>
+          <details id="staff-schedule-settings" class="staff-schedule-settings hidden" data-admin-only>
+            <summary data-i18n="staffScheduleSettings"></summary>
+            <form id="staff-schedule-form"><label><span data-i18n="staffCallTime"></span><input id="staff-call-time" type="time" required step="60" dir="ltr"></label><button id="staff-call-time-save" type="submit" class="secondary" data-i18n="saveStaffCallTime"></button></form>
+            <p class="small" data-i18n="staffScheduleHint"></p>
+          </details>
+          <div id="call-options" class="call-options"></div>
+          <label class="check approval"><input id="audio-reviewed" type="checkbox"><span data-i18n="reviewedAudio"></span></label>
+          <div class="call-actions"><button id="start-button" type="button" class="primary"></button><button id="pause-button" type="button" class="secondary" data-i18n="pause"></button><span id="call-progress" class="small" role="status"></span></div>
+          <p id="call-blocker" class="small" role="status"></p><p class="small" data-i18n="callHint"></p>
+        </section>
+      </div>
+    </div>
+    <div data-workspace-view="results" id="results-view" class="hidden">
+      <section id="results" class="work-section">
+        <div class="section-heading"><h2 data-i18n="resultsTitle"></h2><div class="action-row"><a id="history-export-link" class="secondary" href="/api/workflow/history/export" data-i18n="exportHistory"></a><a id="export-link" class="quiet hidden" data-i18n="export"></a></div></div>
+        <div id="history-toolbar" class="history-toolbar">
+          <label class="report-picker"><span data-i18n="historyScope"></span><select id="history-report"><option value="" data-i18n="allHistory"></option></select></label>
+          <label class="report-picker"><span data-i18n="doctor"></span><select id="history-doctor"><option value="" data-i18n="allDoctors"></option></select></label>
+          <form id="history-search-form" class="list-search">
+            <label for="history-search" data-i18n="searchPatientName"></label>
+            <div><input id="history-search" type="search" autocomplete="off" dir="auto"><button id="history-search-submit" class="secondary" type="submit" data-i18n="searchHistory"></button><button id="history-search-clear" class="quiet" type="button" data-i18n="clearHistorySearch"></button></div>
+          </form>
+        </div>
+        <div id="result-list" class="result-list compact-list"></div>
+        <div class="pagination"><button id="history-prev" class="quiet" type="button" data-i18n="previousPage"></button><span id="history-count" class="small" role="status"></span><button id="history-next" class="quiet" type="button" data-i18n="nextPage"></button></div>
+        <p class="small" data-i18n="bookingHint"></p>
+      </section>
+    </div>
+    <div data-workspace-view="whatsapp" id="whatsapp-view" class="hidden"><span id="whatsapp-reminders"></span>
+      <section id="wa-manual-panel" class="work-section" hidden>
+        <h3 data-manual="title">إضافة موعد إلى جدولة واتساب</h3>
+        <p class="small" data-manual="hint">أدخل بيانات الموعد وراجع قالب maqsam لإضافته إلى الجدولة التلقائية بتوقيت السعودية.</p>
+        <div id="manual-notice" class="notice hidden" role="status" aria-live="polite"></div>
+        <form id="manual-form">
+          <div class="form-grid">
+            <label><span data-manual="patient">اسم المريض</span><input id="manual-patient" required maxlength="200" autocomplete="off"></label>
+            <label><span data-manual="phone">رقم الجوال</span><input id="manual-phone" type="tel" required maxlength="40" dir="ltr" placeholder="05… / +9665…" autocomplete="off"></label>
+            <label><span data-manual="doctor">الطبيب</span><select id="manual-doctor" required></select></label>
+            <label><span data-manual="date">تاريخ الموعد</span><input id="manual-date" type="date" required></label>
+            <label><span data-manual="time">وقت الموعد</span><input id="manual-time" type="time" required></label>
+            <label><span data-manual="template">القالب المحفوظ</span><select id="manual-language" required></select></label>
+          </div>
+          <p id="manual-setup-hint" class="small" role="status"></p>
+          <div class="action-row"><button id="manual-preview-button" type="submit" class="secondary" data-manual="preview">معاينة الرسالة والجدولة</button><button id="manual-new" type="button" class="quiet" data-manual="new">موعد جديد</button></div>
+        </form>
+        <div id="manual-review" hidden>
+          <p id="manual-recipient" class="small"></p><p id="manual-preview-text" class="wa-preview" dir="auto"></p>
+          <p id="manual-schedule" class="reminder-timing" role="status"></p>
+          <label class="check"><input id="manual-reviewed" type="checkbox"><span data-manual="reviewed">راجعت رقم الجوال وبيانات الموعد ونص الرسالة</span></label>
+          <div class="action-row"><button id="manual-send" type="button" class="primary" disabled data-manual="send">إضافة إلى الجدولة</button><span id="manual-existing" class="small" role="status"></span></div>
+        </div>
+        <details id="manual-history" class="settings">
+          <summary data-manual="history">المواعيد المضافة وسجل الرسائل السابق</summary>
+          <div class="pagination"><button id="manual-previous" type="button" class="quiet" data-manual="previous">السابق</button><span id="manual-count" class="small" role="status"></span><button id="manual-next" type="button" class="quiet" data-manual="next">التالي</button><button id="manual-refresh" type="button" class="quiet" data-manual="refresh">تحديث</button></div>
+          <div id="manual-rows" class="result-list compact-list"></div>
+        </details>
+      </section>
+    </div>
+    <div data-workspace-view="confirmed" id="confirmed-whatsapp" class="hidden">
+      <section class="work-section">
+        <h2 data-confirmed="title">إرسال واتساب للمواعيد المؤكدة</h2>
+        <p class="small" data-confirmed="hint">ارفع كشفاً، ثم راجع المواعيد المؤكدة ونص الرسالة. يبدأ الإرسال فور الضغط على إرسال المختار.</p>
+        <div id="confirmed-notice" class="notice hidden" role="status" aria-live="polite"></div>
+        <form id="confirmed-upload" class="action-row">
+          <label><span data-confirmed="upload">كشف المواعيد</span><input id="confirmed-file" type="file" accept=".xls,.xlsx" required></label>
+          <button type="submit" class="secondary" data-confirmed="import">رفع ومراجعة</button>
+        </form>
+        <div class="form-grid">
+          <label><span data-confirmed="report">الكشف</span><select id="confirmed-batch"></select></label>
+          <label><span data-confirmed="template">القالب المحفوظ</span><select id="confirmed-language"></select></label>
+        </div>
+        <p id="confirmed-summary" class="small" role="status"></p>
+        <div class="action-row">
+          <button id="confirmed-select" class="quiet" type="button" data-confirmed="select">اختيار المؤهلة</button>
+          <button id="confirmed-clear" class="quiet" type="button" data-confirmed="clear">إلغاء الاختيار</button>
+          <button id="confirmed-refresh" class="quiet" type="button" data-confirmed="refresh">تحديث النتائج</button>
+        </div>
+        <div id="confirmed-pager" class="pagination"><button id="confirmed-previous" class="quiet" type="button" data-confirmed="previous"></button><span id="confirmed-page-count" class="small" role="status"></span><button id="confirmed-next" class="quiet" type="button" data-confirmed="next"></button></div>
+        <div id="confirmed-rows" class="result-list compact-list"></div>
+        <label class="check"><input id="confirmed-reviewed" type="checkbox"><span data-confirmed="reviewed">راجعت الأرقام ونصوص الرسائل المختارة وأوافق على إرسالها الآن.</span></label>
+        <button id="confirmed-send" class="primary" type="button" disabled data-confirmed="send">إرسال المختار الآن</button>
+      </section>
+    </div>
+    <div data-workspace-view="messages" id="messages-view" class="hidden">
+      <section id="message-settings" class="work-section settings" data-admin-only><h2 data-i18n="messageSettings"></h2><form id="profile-form"><div class="form-grid"><label><span data-i18n="clinicAr"></span><input id="clinic-ar" maxlength="120" dir="rtl"></label><label><span data-i18n="clinicEn"></span><input id="clinic-en" maxlength="120" dir="ltr"></label><label><span data-i18n="voiceAr"></span><select id="voice-ar"><option value="ar-SA-ZariyahNeural">زارية · Zariyah</option><option value="ar-SA-HamedNeural">حامد · Hamed</option></select></label><label><span data-i18n="voiceEn"></span><select id="voice-en"><option value="en-US-JennyNeural">Jenny</option><option value="en-US-GuyNeural">Guy</option></select></label><label><span data-i18n="speed"></span><select id="rate"><option value="-20">−20%</option><option value="-10">−10%</option><option value="0">100%</option><option value="10">+10%</option><option value="20">+20%</option></select></label></div><h3 data-i18n="doctorAliases"></h3><div id="doctor-aliases"></div><button id="add-doctor" class="quiet" type="button" data-i18n="addDoctor"></button><div class="action-row"><button class="secondary" type="submit" data-i18n="saveProfile"></button><span class="small" data-i18n="profileHint"></span></div></form></section>
+    </div>
+    <footer><span data-i18n="backgroundHint"></span><a href="https://portal.maqsam.com/" target="_blank" rel="noreferrer" data-i18n="portal"></a></footer>
+  </main>
+</body>
+</html>

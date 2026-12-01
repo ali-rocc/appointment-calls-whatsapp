@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ربط المكالمات · Appointment Calls</title>
+  <link rel="icon" type="image/svg+xml" href="/static/appointment-calls-icon.svg">
+  <link rel="stylesheet" href="/static/workflow.css">
+  <script src="/static/request-id.js" defer></script>
+  <script src="/static/setup-ui.js" defer></script>
+  <script src="/static/call-setup.js" defer></script>
+  <script src="/static/call-whatsapp-test.js" defer></script>
+  <script src="/static/session.js" defer></script>
+</head>
+<body class="workspace settings-workspace setup-workspace">
+  <div class="app-header">
+    <header class="topbar">
+      <a class="brand appointment-calls-brand" href="/#review" dir="ltr"><img class="brand-logo" src="/static/appointment-calls-logo.svg" width="156" height="52" alt="Appointment Calls"></a>
+      <div class="header-actions"><span id="signed-in-user"></span><button id="language-toggle" class="quiet" type="button">English</button><a id="my-account" href="/account" class="quiet">Password</a><button id="sign-out" type="button" class="quiet">Sign out</button></div>
+    </header>
+    <nav class="workspace-nav" aria-label="Main">
+      <a href="/#review" data-ar="المواعيد">Appointments</a>
+      <a href="/#audio" data-ar="التسجيلات والاتصال">Recordings &amp; calls</a>
+      <a href="/#results" data-ar="النتائج والمتابعة">Follow-up</a>
+      <a href="/#whatsapp-reminders" data-ar="واتساب">WhatsApp</a>
+      <a href="/#message-settings" data-ar="إعدادات الرسائل" data-admin-only>Message settings</a>
+      <a id="call-connection-link" href="/setup#connection" aria-current="page" data-admin-only data-ar="ربط المكالمات">Call connection</a>
+      <a id="operator-settings-link" href="/settings" data-admin-only data-ar="الإعدادات">Settings</a>
+    </nav>
+  </div>
+  <main>
+    <div class="page-heading"><div><p class="eyebrow" data-ar="مقسم">MAQSAM</p><h1 data-ar="ربط المكالمات">Call connection</h1></div><span id="readiness" class="pill" role="status"></span></div>
+    <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+    <div class="settings-layout">
+      <nav class="settings-menu" aria-label="Call setup">
+        <a href="#connection" data-setup-link="connection" aria-current="location" data-ar="ربط مقسم">Connection</a>
+        <a href="#call" data-setup-link="call" data-ar="اختبار مكالمة">Test call</a>
+        <a href="#call-whatsapp-test" data-setup-link="call-whatsapp-test" data-ar="اختبار المكالمة وواتساب">Call + WhatsApp</a>
+        <a href="#text-to-audio" data-setup-link="recordings" data-ar="التسجيلات">Recordings</a>
+        <a href="#history" data-setup-link="history" data-ar="المكالمات الأخيرة">Recent calls</a>
+      </nav>
+      <div class="settings-content">
+        <section id="connection" class="settings-panel" data-setup-panel="connection">
+          <div class="section-heading"><div><h2 tabindex="-1" data-ar="ربط حساب مقسم">Connect Maqsam</h2><p class="small" data-ar="أدخل بيانات الحساب وعنوان التطبيق العام.">Enter your account credentials and public app address.</p></div><span id="credential-status" class="pill" role="status"></span></div>
+          <form id="settings-form">
+            <div class="form-grid">
+              <label><span data-ar="عنوان واجهة مقسم">Maqsam API address</span><input id="base-url" dir="ltr" placeholder="api.maqsam.com" required><small data-ar="من إعدادات حساب مقسم ← بيانات API.">From Maqsam account settings → API credentials.</small></label>
+              <label><span data-ar="عنوان التطبيق العام">Public app URL</span><input id="public-url" type="url" dir="ltr" placeholder="https://calls.example.com"><small data-ar="عنوان HTTPS للوصول إلى الصوت واستقبال ردود المكالمات.">HTTPS address for audio and call responses.</small></label>
+              <label><span data-ar="مفتاح الوصول">Access key</span><input id="access-key" type="password" dir="ltr" autocomplete="off"></label>
+              <label><span data-ar="سر الوصول">Access secret</span><input id="access-secret" type="password" dir="ltr" autocomplete="new-password"></label>
+            </div>
+            <p class="small" data-ar="اترك حقول بيانات الدخول فارغة للاحتفاظ بالقيم المحفوظة.">Leave credential fields blank to keep the saved values.</p>
+            <div class="settings-save"><button id="save-button" class="primary" type="submit" data-ar="حفظ الربط">Save connection</button><a href="#call" class="quiet" data-setup-link="call" data-ar="متابعة إلى اختبار المكالمة">Continue to test call</a></div>
+          </form>
+          <details class="setup-help"><summary data-ar="المساعدة في إعداد العنوان العام">Public address help</summary><p class="small" data-ar="استخدم عنوان HTTPS ثابتاً يوجه إلى المنفذ المحلي 8787. أبقِ التطبيق وخدمة الاتصال يعملان أثناء المكالمات.">Use a stable HTTPS address forwarding to local port 8787. Keep the app and connection service running during calls.</p><code dir="ltr">http://127.0.0.1:8787</code><p><a href="https://portal.maqsam.com/" target="_blank" rel="noreferrer" data-ar="فتح بوابة مقسم">Open Maqsam portal</a></p></details>
+        </section>
+        <section id="call" class="settings-panel hidden" data-setup-panel="call">
+          <h2 tabindex="-1" data-ar="اختبار مكالمة">Test call</h2><p class="subtle" data-ar="استمع إلى التسجيل ثم جرّب المكالمة على رقم موظف.">Preview the recording, then test with a staff phone.</p>
+          <form id="call-form">
+            <div class="form-grid"><label><span data-ar="رقم الهاتف">Phone number</span><input id="phone" name="phone" type="tel" dir="ltr" autocomplete="tel" placeholder="+966500000101" required></label><label><span data-ar="نوع المكالمة">Call type</span><select id="call-mode"><option value="appointment" data-ar="قائمة الموعد · 1 / 2 / 3">Appointment menu · 1 / 2 / 3</option><option value="test" data-ar="اختبار ترحيب · أي زر">Greeting test · any key</option></select></label></div>
+            <div class="setup-recording"><div><strong id="selected-recording"></strong><p id="recording-detail" class="small"></p></div><a href="#recordings" data-setup-link="recordings" class="quiet" data-ar="اختيار تسجيل">Choose recording</a></div>
+            <audio id="call-audio-preview" class="hidden" controls preload="none"></audio>
+            <div id="appointment-fields">
+              <p class="small" data-ar="1 تأكيد الحضور · 2 طلب تغيير الموعد · 3 اعتذار عن الحضور">1 Confirm attendance · 2 Request rescheduling · 3 Decline appointment</p>
+              <label class="setup-field"><span data-ar="مرجع الموعد · اختياري">Appointment reference · optional</span><input id="appointment-ref" maxlength="100" dir="auto"></label>
+              <label class="check"><input id="manual-reminder" type="checkbox"><span data-ar="حفظ تفاصيل الموعد لتذكير واتساب بعد التأكيد">Save appointment details for a WhatsApp reminder after confirmation</span></label>
+              <div id="manual-reminder-fields" class="hidden">
+                <div class="form-grid"><label><span data-ar="اسم المريض">Patient name</span><input id="manual-patient" maxlength="200"></label><label><span data-ar="الطبيب">Doctor</span><input id="manual-doctor" maxlength="200"></label><label><span data-ar="تاريخ الموعد">Appointment date</span><input id="manual-date" type="date"></label><label><span data-ar="وقت الموعد">Appointment time</span><input id="manual-time" type="time"></label><label><span data-ar="لغة التذكير">Reminder language</span><select id="manual-language"><option value="ar" data-ar="العربية">Arabic</option><option value="en" data-ar="الإنجليزية">English</option></select></label></div>
+                <p class="small" data-ar="تذكير الموعد المؤكد سابقاً من 12 ظهراً إلى ما قبل 5 مساءً بتوقيت السعودية. تذكيرات السبت يوم الجمعة.">Previously confirmed appointments receive reminders from noon to before 5 PM Riyadh. Saturday reminders go out on Friday.</p>
+              </div>
+            </div>
+            <label class="setup-field"><span data-ar="مهلة انتظار ضغط الزر">Keypress timeout</span><select id="timeout"><option value="30" data-ar="30 ثانية">30 seconds</option><option value="60" selected data-ar="60 ثانية">60 seconds</option><option value="120" data-ar="120 ثانية">120 seconds</option></select></label>
+            <label id="review-label" class="check approval"><input id="menu-reviewed" type="checkbox"><span data-ar="استمعت إلى التسجيل وهو يوضح خيارات 1 / 2 / 3.">I previewed the recording and it explains the 1 / 2 / 3 choices.</span></label>
+            <button id="call-button" class="primary" type="submit" disabled data-ar="الاتصال بهذا الرقم">Call this number</button><p id="call-help" class="small" role="status"></p>
+          </form>
+        </section>
+        <section id="call-whatsapp-test" class="settings-panel hidden" data-setup-panel="call-whatsapp-test">
+          <h2 tabindex="-1" data-ar="اختبار المكالمة وواتساب">Call + WhatsApp test</h2><p class="subtle" data-ar="اتصل برقمك واضغط 1 لإرسال رسالة واتساب تجريبية إلى الرقم نفسه.">Call your number and press 1 to receive a test WhatsApp message.</p>
+          <form id="call-whatsapp-form">
+            <div class="form-grid"><label><span data-ar="رقم الموظف للاختبار">Staff test number</span><input id="cw-phone" type="tel" dir="ltr" autocomplete="tel" placeholder="+966500000101" required></label><label><span data-ar="قالب واتساب المحفوظ">Saved WhatsApp template</span><select id="cw-language" required></select><small><a href="/#wa-settings" data-ar="إعداد قوالب واتساب">Manage WhatsApp templates</a></small></label></div>
+            <div class="form-grid"><label><span data-ar="اسم المريض التجريبي">Sample patient name</span><input id="cw-patient" value="Test" maxlength="200" required></label><label><span data-ar="الطبيب التجريبي">Sample doctor</span><input id="cw-doctor" value="Test doctor" maxlength="200" required></label><label><span data-ar="تاريخ الموعد التجريبي">Sample appointment date</span><input id="cw-date" type="date" required></label><label><span data-ar="وقت الموعد التجريبي">Sample appointment time</span><input id="cw-time" type="time" value="15:00" required></label></div>
+            <div class="setup-recording-tools"><label class="setup-field"><span data-ar="لغة التسجيل">Recording language</span><select id="cw-audio-language"><option value="ar" data-ar="العربية">Arabic</option><option value="en" data-ar="الإنجليزية">English</option></select></label><button id="cw-create-audio" class="secondary" type="button" disabled data-ar="إنشاء تسجيل تجريبي">Create test recording</button><button id="cw-check-audio" class="quiet" type="button" disabled data-ar="فحص رابط التسجيل">Check public audio</button></div>
+            <p class="small" data-ar="إنشاء الصوت يرسل نص الاختبار إلى خدمة الصوت من Microsoft.">Generating audio sends the test script to Microsoft's speech service.</p>
+            <p id="cw-audio-status" class="small" role="status" aria-live="polite"></p><audio id="cw-audio-preview" class="hidden" controls preload="none"></audio>
+            <p class="small"><a id="cw-audio-url" class="hidden" target="_blank" rel="noreferrer" data-ar="فتح رابط التسجيل العام">Open public recording</a> <span id="cw-audio-url-help"></span></p>
+            <label class="check approval"><input id="cw-reviewed" type="checkbox" required><span data-ar="استمعت إلى التسجيل وهو يوضح خيارات 1 / 2 / 3.">I listened to the recording and it explains the 1 / 2 / 3 choices.</span></label>
+            <button id="cw-button" class="primary" type="submit" disabled data-ar="اختبار المكالمة وواتساب">Call and test WhatsApp</button><p id="cw-help" class="small" role="status"></p><p id="cw-status" class="small" role="status" aria-live="polite"></p>
+            <p class="small" data-ar="مكالمة ورسالة حقيقيتان بعد التأكيد. يعمل الاختبار حتى مع إيقاف التذكيرات التلقائية.">Places a real call and sends a real message after confirmation, even when automatic reminders are off.</p>
+          </form>
+        </section>
+        <section class="settings-panel hidden" data-setup-panel="recordings">
+          <h2 tabindex="-1" data-ar="تسجيلات الاختبار">Test recordings</h2><p class="subtle" data-ar="أنشئ التسجيل أو ارفعه ثم استمع إليه قبل الاتصال.">Create or upload a recording, then preview it before calling.</p>
+          <nav class="setup-tabs" aria-label="Recordings"><a href="#text-to-audio" data-recording-link="text-to-audio" data-ar="إنشاء صوت">Create audio</a><a href="#recordings" data-recording-link="recordings" data-ar="التسجيل المستخدم">Selected recording</a><a href="#response-audio" data-recording-link="response-audio" data-ar="رسائل الرد">Response messages</a></nav>
+          <div id="text-to-audio" data-recording-panel="text-to-audio">
+            <form id="speech-form">
+              <div class="section-heading"><label for="speech-text" data-ar="نص التسجيل">Recording script</label><button id="speech-template" class="quiet" type="button" data-ar="إدراج نص تجريبي">Insert test script</button></div><textarea id="speech-text" dir="auto" maxlength="3000" rows="5" required></textarea><p id="speech-count" class="small"></p>
+              <div class="form-grid"><label><span data-ar="اللغة">Language</span><select id="speech-language"><option value="ar" data-ar="العربية">Arabic</option><option value="en" data-ar="الإنجليزية">English</option></select></label><label><span data-ar="الصوت">Voice</span><select id="speech-voice" required></select></label><label><span data-ar="السرعة">Speed</span><select id="speech-rate"><option value="-20">−20%</option><option value="-10">−10%</option><option value="0" selected>100%</option><option value="10">+10%</option><option value="20">+20%</option></select></label><label><span data-ar="استخدام التسجيل">Use recording for</span><select id="speech-role"><option value="main" data-ar="القائمة الرئيسية">Main menu</option><option value="confirm" data-ar="1 · تأكيد الحضور">1 · Confirmation</option><option value="reschedule" data-ar="2 · طلب تغيير الموعد">2 · Rescheduling request</option><option value="cancel" data-ar="3 · اعتذار عن الحضور">3 · Decline appointment</option><option value="invalid" data-ar="زر غير صحيح">Invalid key</option><option value="timeout" data-ar="عدم الرد">No response</option></select></label></div>
+              <button id="speech-generate" class="primary" type="submit" disabled data-ar="إنشاء الصوت">Generate audio</button><p class="small" data-ar="يُرسل النص إلى خدمة الصوت عبر الإنترنت من Microsoft عند الإنشاء.">Your script is sent to Microsoft's online speech service when you generate audio.</p>
+            </form>
+            <p id="speech-status" class="small" role="status" aria-live="polite"></p><div id="speech-result" class="hidden"><strong id="speech-filename"></strong><audio id="speech-preview" controls preload="none"></audio><div class="action-row"><button id="speech-use" class="secondary" type="button" data-ar="استخدام هذا التسجيل">Use this recording</button><a id="speech-download" class="quiet" download data-ar="تنزيل MP3">Download MP3</a></div></div>
+          </div>
+          <div id="recordings" class="hidden" data-recording-panel="recordings">
+            <div class="choice-group" role="group" aria-label="Audio source"><button id="source-upload" class="choice" type="button" data-ar="ملف صوتي">Audio file</button><button id="source-url" class="choice" type="button" data-ar="رابط MP3">MP3 link</button></div>
+            <div id="upload-panel"><label class="setup-field"><span data-ar="رفع WAV أو MP3">Upload WAV or MP3</span><input id="audio-file" type="file" accept=".wav,.mp3,audio/wav,audio/mpeg"></label><p id="upload-label" class="small"></p><p class="small" data-ar="حتى 25 ميغابايت. يُستخدم أول 5 دقائق من الملف.">Up to 25 MB. Uses the first five minutes of the file.</p></div>
+            <div id="url-panel" class="hidden"><label class="setup-field"><span data-ar="رابط MP3 مباشر">Direct MP3 URL</span><input id="audio-url" type="url" dir="ltr" placeholder="https://example.com/menu.mp3"></label><p class="small" data-ar="يجب أن يفتح دون تسجيل دخول.">Must open without signing in.</p></div><audio id="audio-preview" class="hidden" controls preload="none"></audio>
+            <div class="settings-save"><button class="primary" type="submit" form="settings-form" data-ar="حفظ إعداد التسجيل">Save recording setup</button><a href="#call" data-setup-link="call" class="quiet" data-ar="متابعة إلى اختبار المكالمة">Continue to test call</a></div>
+          </div>
+          <div id="response-audio" class="hidden" data-recording-panel="response-audio">
+            <label class="check"><input id="use-closing" type="checkbox"><span data-ar="تشغيل رسالة رد بعد اختيار المريض">Play a response after the patient's choice</span></label><p class="small" data-ar="يلزم توفير رسائل التأكيد والإلغاء وتغيير الموعد عند تفعيل رسائل الرد.">Confirmation, cancellation and rescheduling recordings are required when responses are enabled.</p><div id="response-uploads"></div><div class="settings-save"><button class="primary" type="submit" form="settings-form" data-ar="حفظ إعداد الردود">Save response setup</button></div>
+          </div>
+        </section>
+        <section id="history" class="settings-panel hidden" data-setup-panel="history">
+          <div class="section-heading"><h2 tabindex="-1" data-ar="المكالمات الأخيرة">Recent calls</h2><button id="refresh" class="quiet" type="button" data-ar="تحديث">Refresh</button></div><div class="table-scroll"><table><thead><tr><th data-ar="المستلم">Recipient</th><th data-ar="الوقت">Time</th><th data-ar="الحالة">Status</th><th data-ar="النتيجة">Result</th></tr></thead><tbody id="call-rows"></tbody></table></div><p id="empty-history" class="empty" data-ar="لا توجد مكالمات بعد. ستظهر النتائج هنا بعد الاختبار.">No calls yet. Results appear here after a test.</p><a class="quiet" href="/#results" data-ar="فتح سجل المكالمات والمتابعة">Open call history and follow-up</a>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

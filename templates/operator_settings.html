@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>الإعدادات · Appointment Calls</title>
+  <link rel="icon" type="image/svg+xml" href="/static/appointment-calls-icon.svg">
+  <link rel="stylesheet" href="/static/workflow.css">
+  <script src="/static/operator-ui.js" defer></script>
+  <script src="/static/session.js" defer></script>
+</head>
+<body class="workspace settings-workspace" data-page="settings">
+  <div class="app-header">
+    <header class="topbar">
+      <a class="brand appointment-calls-brand" href="/#review" dir="ltr"><img class="brand-logo" src="/static/appointment-calls-logo.svg" width="156" height="52" alt="Appointment Calls"></a>
+      <div class="header-actions"><span id="signed-in-user"></span><button id="language-toggle" class="quiet" type="button">English</button><a id="my-account" href="/account" class="quiet">كلمة المرور</a><button id="sign-out" class="quiet" type="button">تسجيل الخروج</button></div>
+    </header>
+    <nav class="workspace-nav" aria-label="Main">
+      <a href="/#review" data-text="navAppointments">المواعيد</a>
+      <a href="/#audio" data-text="navCalling">التسجيلات والاتصال</a>
+      <a href="/#results" data-text="navResults">النتائج والمتابعة</a>
+      <a href="/#whatsapp-reminders" data-text="navWhatsapp">واتساب</a>
+      <a href="/#message-settings" data-text="messageSetup">إعدادات الرسائل</a>
+      <a id="call-connection-link" href="/setup#connection" data-text="callSetup" data-admin-only>ربط المكالمات</a>
+      <a id="operator-settings-link" href="/settings" aria-current="page" data-text="settings">الإعدادات</a>
+    </nav>
+  </div>
+  <main>
+    <div class="page-heading"><div><p class="eyebrow" data-text="adminWorkspace">إدارة العيادة</p><h1 data-text="settings">الإعدادات</h1></div><span id="operation-current" class="pill" role="status"></span></div>
+    <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+    <div class="settings-layout">
+      <nav class="settings-menu" aria-label="Settings">
+        <a href="#operation" data-settings-link="operation" aria-current="location" data-text="operation">وضع التشغيل</a>
+        <a href="#users" data-settings-link="users" data-text="users">حسابات الموظفين</a>
+        <a href="#connections" data-settings-link="connections" data-text="connections">الاتصال والرسائل</a>
+        <a href="#audit" data-settings-link="audit" data-text="audit">سجل الإجراءات</a>
+        <a href="#application" data-settings-link="application" data-text="application">التطبيق</a>
+      </nav>
+      <div class="settings-content">
+        <section id="operation" class="settings-panel" data-settings-panel="operation">
+          <h2 tabindex="-1" data-text="operation">وضع التشغيل</h2><p class="subtle" data-text="operationHint">اختر الأرقام التي يمكن للتطبيق التواصل معها.</p>
+          <form id="operation-form">
+            <select id="operation-mode" hidden aria-label="Operation mode"><option value="pilot">Pilot</option><option value="live">Live</option></select>
+            <div class="mode-choices" role="group" aria-label="Operation mode">
+              <button class="mode-choice" type="button" data-operation-mode="pilot" aria-pressed="true"><strong data-text="pilot">اختبار الموظفين</strong><span data-text="pilotShort">الأرقام المعتمدة فقط</span></button>
+              <button class="mode-choice" type="button" data-operation-mode="live" aria-pressed="false"><strong data-text="live">اتصالات المرضى</strong><span data-text="liveShort">الاتصال بالمواعيد المعتمدة</span></button>
+            </div>
+            <div id="pilot-options" class="setting-fields"><label for="staff-phones" data-text="staffPhones">أرقام الموظفين للاختبار</label><textarea id="staff-phones" dir="ltr" rows="4" placeholder="+966500000101"></textarea><p class="small" data-text="pilotHint"></p></div>
+            <label id="live-approval" class="check approval hidden"><input id="live-reviewed" type="checkbox"><span data-text="liveReview"></span></label>
+            <div class="settings-save"><button class="primary" data-text="saveChanges" type="submit">حفظ التغييرات</button><span class="small" data-text="saveHint">تُطبق التغييرات عند الحفظ.</span></div>
+          </form>
+        </section>
+        <section id="users" class="settings-panel hidden" data-settings-panel="users">
+          <div class="section-heading"><div><h2 tabindex="-1" data-text="users">حسابات الموظفين</h2><p id="user-count" class="small"></p></div><button id="add-user-toggle" class="secondary" type="button" aria-controls="new-user-panel" aria-expanded="false" data-text="addUser">إضافة موظف</button></div>
+          <div id="new-user-panel" class="settings-editor hidden">
+            <h3 data-text="addUser"></h3><form id="user-form">
+              <div class="form-grid"><label><span data-text="displayName"></span><input id="new-name" maxlength="100" autocomplete="name" required></label><label><span data-text="username"></span><input id="new-username" dir="ltr" pattern="[a-zA-Z0-9_.-]{3,64}" autocomplete="off" required></label><label><span data-text="role"></span><select id="new-role"><option value="staff" data-text="staff"></option><option value="admin" data-text="admin"></option></select></label><label><span data-text="temporaryPassword"></span><input id="new-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label></div>
+              <p class="small" data-text="resetHint"></p><div class="action-row"><button class="primary" data-text="addUser" type="submit"></button><button id="cancel-add-user" class="quiet" type="button" data-text="cancel"></button></div>
+            </form>
+          </div>
+          <label class="staff-search"><span class="sr-only" data-text="searchStaff"></span><input id="staff-search" type="search" autocomplete="off" data-placeholder="searchStaff" placeholder="ابحث بالاسم أو اسم المستخدم"></label>
+          <div id="user-list" class="staff-list"></div><p id="staff-empty" class="empty hidden" data-text="noStaffMatches"></p>
+        </section>
+        <section id="connections" class="settings-panel hidden" data-settings-panel="connections">
+          <h2 tabindex="-1" data-text="connections">الاتصال والرسائل</h2><p class="subtle" data-text="connectionsHint"></p>
+          <div class="settings-links">
+            <a href="/setup#connection"><span><strong data-text="callSetup"></strong><small data-text="callSetupHint"></small></span><span class="link-arrow" aria-hidden="true">↗</span></a>
+            <a href="/#message-settings"><span><strong data-text="messageSetup"></strong><small data-text="messageSetupHint"></small></span><span class="link-arrow" aria-hidden="true">↗</span></a>
+            <a href="/#wa-settings"><span><strong data-text="whatsappSetup"></strong><small data-text="whatsappSetupHint"></small></span><span class="link-arrow" aria-hidden="true">↗</span></a>
+          </div>
+        </section>
+        <section id="audit" class="settings-panel hidden" data-settings-panel="audit"><h2 tabindex="-1" data-text="audit">سجل الإجراءات</h2><p class="subtle" data-text="auditHint"></p><div id="audit-list" class="audit-list"></div></section>
+        <section id="application" class="settings-panel hidden" data-settings-panel="application"><h2 tabindex="-1" data-text="application">التطبيق</h2><div class="application-action"><div><h3 data-text="closeApp"></h3><p class="small" data-text="closeHint"></p></div><button id="shutdown-app" class="secondary danger-action" type="button" data-text="closeApp">إغلاق التطبيق</button></div></section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
